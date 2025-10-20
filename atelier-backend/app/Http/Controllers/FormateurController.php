@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Formateur;
 
 class FormateurController extends Controller
 {
@@ -11,7 +12,8 @@ class FormateurController extends Controller
      */
     public function index()
     {
-        //
+        $formateurs = Formateur::with('ateliers')->get();
+        return response()->json($formateurs);
     }
 
     /**
@@ -19,7 +21,13 @@ class FormateurController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $data = $request->validate([
+            'nom' => 'required|string|max:255',
+            'email' => 'nullable|email|unique:formateurs,email',
+        ]);
+
+        $formateur = Formateur::create($data);
+        return response()->json($formateur, 201);
     }
 
     /**
@@ -27,7 +35,8 @@ class FormateurController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $formateur = Formateur::with('ateliers')->findOrFail($id);
+        return response()->json($formateur);
     }
 
     /**
@@ -35,7 +44,13 @@ class FormateurController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $formateur = Formateur::findOrFail($id);
+        $data = $request->validate([
+            'nom' => 'sometimes|required|string|max:255',
+            'email' => 'nullable|email|unique:formateurs,email,' . $id,
+        ]);
+        $formateur->update($data);
+        return response()->json($formateur);
     }
 
     /**
@@ -43,6 +58,8 @@ class FormateurController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $formateur = Formateur::findOrFail($id);
+        $formateur->delete();
+        return response()->json(null, 204);
     }
 }

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Atelier;
+use Illuminate\Http\JsonResponse;
 
 class AtelierController extends Controller
 {
@@ -11,7 +13,8 @@ class AtelierController extends Controller
      */
     public function index()
     {
-        //
+        $ateliers = Atelier::with('formateur')->get();
+        return response()->json($ateliers);
     }
 
     /**
@@ -19,7 +22,18 @@ class AtelierController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $data = $request->validate([
+            'titre' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'date' => 'nullable|date',
+            'duree' => 'nullable|integer',
+            'places' => 'nullable|integer',
+            'formateur_id' => 'nullable|exists:formateurs,id',
+        ]);
+
+        $atelier = Atelier::create($data);
+
+        return response()->json($atelier, 201);
     }
 
     /**
@@ -27,7 +41,8 @@ class AtelierController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $atelier = Atelier::with(['formateur', 'inscriptions'])->findOrFail($id);
+        return response()->json($atelier);
     }
 
     /**
@@ -35,7 +50,20 @@ class AtelierController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $atelier = Atelier::findOrFail($id);
+
+        $data = $request->validate([
+            'titre' => 'sometimes|required|string|max:255',
+            'description' => 'nullable|string',
+            'date' => 'nullable|date',
+            'duree' => 'nullable|integer',
+            'places' => 'nullable|integer',
+            'formateur_id' => 'nullable|exists:formateurs,id',
+        ]);
+
+        $atelier->update($data);
+
+        return response()->json($atelier);
     }
 
     /**
@@ -43,6 +71,8 @@ class AtelierController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $atelier = Atelier::findOrFail($id);
+        $atelier->delete();
+        return response()->json(null, 204);
     }
 }
